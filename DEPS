@@ -139,6 +139,16 @@ hooks = [
     ],
   },
   {
+    'name': 'patch_fingerprint_plugin',
+    'condition': '(checkout_chromium and apply_patches) and process_deps',
+    'pattern': 'src/electron',
+    'action': [
+      'python3',
+      'src/electron/plugins/fingerprint/apply.py',
+      'apply',
+    ],
+  },
+  {
     'name': 'apply_mtime_cache',
     'condition': '(checkout_chromium and apply_patches and use_mtime_cache) and process_deps',
     'pattern': 'src/electron',

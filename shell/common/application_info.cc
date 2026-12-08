@@ -4,6 +4,7 @@
 
 #include "shell/common/application_info.h"
 
+#include "base/command_line.h"
 #include "base/i18n/rtl.h"
 #include "base/no_destructor.h"
 #include "base/strings/string_util.h"
@@ -34,6 +35,22 @@ std::string GetPossiblyOverriddenApplicationName() {
 }
 
 std::string GetApplicationUserAgent() {
+  // When fingerprint spoofing (or Chrome UA mode) is enabled via command line,
+  // delegate directly to embedder_support::GetUserAgent() so the UA string
+  // matches standard Chrome (no Electron/AppName tokens) and stays consistent
+  // with Sec-CH-UA Client Hints from the fingerprint-chromium patches.
+  if (const auto* cmd = base::CommandLine::ForCurrentProcess()) {
+    const bool use_chrome_ua =
+        !cmd->HasSwitch("fingerprint-keep-electron-ua") &&
+        (cmd->HasSwitch("fingerprint") ||
+         cmd->HasSwitch("fingerprint-brand") ||
+         cmd->HasSwitch("fingerprint-platform") ||
+         cmd->HasSwitch("fingerprint-chrome-ua"));
+    if (use_chrome_ua) {
+      return embedder_support::GetUserAgent();
+    }
+  }
+
   // Construct user agent string.
   Browser* browser = Browser::Get();
   std::string name, user_agent;
