@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Electron Fingerprint Plugin <fingerprint-plugin@electron>
+Date: Sun, 21 Jun 2026 00:00:00 +0000
+Subject: fingerprint: add GN deps on //components/ungoogled:ungoogled_switches
+
+Ensures is_component_build=true and `gn check` pass for targets including
+components/ungoogled/ungoogled_switches.h (embedder_support, blink/common,
+blink/renderer/core, and blink/renderer/modules via core:prerequisites).
+
+diff --git a/components/embedder_support/BUILD.gn b/components/embedder_support/BUILD.gn
+index 847ba42327e113d0ccf22a9f366965700825acbc..fcf161a741044d3a3d4736b43155ef37c9b3e142 100644
+--- a/components/embedder_support/BUILD.gn
++++ b/components/embedder_support/BUILD.gn
+@@ -60,6 +60,7 @@ static_library("user_agent") {
+     "//build:branding_buildflags",
+     "//components/policy/core/common",
+     "//components/prefs",
++    "//components/ungoogled:ungoogled_switches",
+     "//components/version_info",
+     "//net",
+     "//third_party/blink/public/common:headers",
+diff --git a/third_party/blink/common/BUILD.gn b/third_party/blink/common/BUILD.gn
+index 490137f7fbc6aa160779fd6956a9ff92ff7b9e31..aa7409b5402f8ede10a5d1b5ed0a75625febf187 100644
+--- a/third_party/blink/common/BUILD.gn
++++ b/third_party/blink/common/BUILD.gn
+@@ -308,6 +308,7 @@ source_set("common") {
+   deps = [
+     "//base",
+     "//build:android_buildflags",
++    "//components/ungoogled:ungoogled_switches",
+     "//build:chromecast_buildflags",
+     "//media/capture:capture_base",
+     "//media/capture/mojom:video_capture_mojom_support",
+diff --git a/third_party/blink/renderer/core/BUILD.gn b/third_party/blink/renderer/core/BUILD.gn
+index 17a800cbb634862e80a14fc6e864cd3db402e52f..7d94701ff573fb691a0b1a7a46661d06d5578cd8 100644
+--- a/third_party/blink/renderer/core/BUILD.gn
++++ b/third_party/blink/renderer/core/BUILD.gn
+@@ -180,6 +180,7 @@ source_set("core_common") {
+ 
+ source_set("prerequisites") {
+   public_deps = [
++    "//components/ungoogled:ungoogled_switches",
+     "//services/network/public/cpp",
+     "//services/network/public/mojom",
+     "//services/service_manager/public/cpp",

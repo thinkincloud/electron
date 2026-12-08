@@ -1,0 +1,94 @@
+name: Fingerprint Electron Plugin
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_electron:
+        description: "Run full Electron GN/Ninja build (requires large runner: >=150GB disk, >=32GB RAM)"
+        required: false
+        default: false
+        type: boolean
+      runner_label:
+        description: "Runner label for full build (e.g. self-hosted or ubuntu-latest-16-cores)"
+        required: false
+        default: "self-hosted"
+        type: string
+      gn_profile:
+        description: "GN profile under plugins/fingerprint/gn/"
+        required: false
+        default: "release"
+        type: choice
+        options:
+          - release
+          - testing
+
+jobs:
+  verify-plugin-patches:
+    name: Verify Fingerprint Plugin Patches
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Electron fork
+        uses: actions/checkout@v4
+
+      - name: Validate plugin patch manifests and mbox format
+        run: python3 plugins/fingerprint/apply.py check
+
+      - name: Verify DEPS hook and Electron UA bridge are present
+        run: |
+          grep -q "patch_fingerprint_plugin" DEPS
+          grep -q "embedder_support::GetUserAgent()" shell/common/application_info.cc
+
+  build-fingerprint-electron:
+    name: Build Fingerprint Electron
+    needs: verify-plugin-patches
+    if: ${{ inputs.build_electron == true }}
+    runs-on: ${{ inputs.runner_label }}
+    steps:
+      - name: Checkout Electron fork into src/electron
+        uses: actions/checkout@v4
+        with:
+          path: src/electron
+
+      - name: Prepare depot_tools
+        run: |
+          if ! command -v gclient >/dev/null 2>&1; then
+            git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$RUNNER_TEMP/depot_tools"
+            echo "$RUNNER_TEMP/depot_tools" >> "$GITHUB_PATH"
+          fi
+
+      - name: Write .gclient
+        run: |
+          cat > .gclient << 'EOF'
+          solutions = [
+            {
+              "name": "src/electron",
+              "url": "https://github.com/${{ github.repository }}.git@${{ github.ref_name }}",
+              "deps_file": "DEPS",
+              "managed": False,
+              "custom_deps": {},
+              "custom_vars": {},
+            },
+          ]
+          EOF
+
+      - name: Sync Chromium, V8, and apply Electron + Fingerprint plugin patches
+        env:
+          ELECTRON_USE_THREE_WAY_MERGE_FOR_PATCHES: "1"
+        run: gclient sync --with_branch_heads --with_tags --no-history
+
+      - name: Generate GN build files
+        working-directory: src
+        run: |
+          gn gen out/Fingerprint \
+            --args="import(\"//electron/plugins/fingerprint/gn/${{ inputs.gn_profile }}.gn\")"
+
+      - name: Build Electron distribution zip
+        working-directory: src
+        run: ninja -C out/Fingerprint electron:electron_dist_zip
+
+      - name: Upload dist.zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: electron-fingerprint-${{ inputs.gn_profile }}
+          path: src/out/Fingerprint/dist.zip
+          retention-days: 14

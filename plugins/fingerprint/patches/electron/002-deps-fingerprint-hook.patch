@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Electron Fingerprint Plugin <fingerprint-plugin@electron>
+Date: Sun, 21 Jun 2026 00:00:00 +0000
+Subject: fingerprint: add DEPS hook to apply fingerprint plugin patches after patch_chromium
+
+Automatically invokes plugins/fingerprint/apply.py during gclient sync / e sync
+without touching Electron's upstream patches/chromium or patches/v8 directories.
+
+diff --git a/DEPS b/DEPS
+index 35f38fb3b06d55b26fd7db968c839a28ba0cebbf..0b865faf965b6a58346801296e3378b0b7993e39 100644
+--- a/DEPS
++++ b/DEPS
+@@ -138,6 +138,16 @@ hooks = [
+       'src/electron/patches/config.json',
+     ],
+   },
++  {
++    'name': 'patch_fingerprint_plugin',
++    'condition': '(checkout_chromium and apply_patches) and process_deps',
++    'pattern': 'src/electron',
++    'action': [
++      'python3',
++      'src/electron/plugins/fingerprint/apply.py',
++      'apply',
++    ],
++  },
+   {
+     'name': 'apply_mtime_cache',
+     'condition': '(checkout_chromium and apply_patches and use_mtime_cache) and process_deps',

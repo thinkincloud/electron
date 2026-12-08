@@ -1,0 +1,12 @@
+[
+  {
+    "name": "chromium",
+    "patch_dir": "src/electron/plugins/fingerprint/patches/chromium",
+    "repo": "src"
+  },
+  {
+    "name": "v8",
+    "patch_dir": "src/electron/plugins/fingerprint/patches/v8",
+    "repo": "src/v8"
+  }
+]

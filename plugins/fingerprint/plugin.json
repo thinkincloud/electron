@@ -1,0 +1,16 @@
+{
+  "name": "fingerprint",
+  "version": "1.0.0",
+  "electron_branch": "42-x-y",
+  "target_chromium_version": "148.0.7778.280",
+  "upstream": {
+    "repo": "https://github.com/adryfish/fingerprint-chromium",
+    "ref": "148.0.7778.215"
+  },
+  "patch_config": "plugins/fingerprint/patches/config.json",
+  "electron_patches_dir": "plugins/fingerprint/patches/electron",
+  "gn_args": {
+    "release": "plugins/fingerprint/gn/release.gn",
+    "testing": "plugins/fingerprint/gn/testing.gn"
+  }
+}

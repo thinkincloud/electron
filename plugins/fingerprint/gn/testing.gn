@@ -1,0 +1,18 @@
+# Testing / component-build GN args for Electron with the Fingerprint Plugin.
+# Usage:
+#   gn gen out/FingerprintTesting --args='import("//electron/plugins/fingerprint/gn/testing.gn")'
+
+import("//electron/build/args/testing.gn")
+
+# Include our V8 plugin patches in V8's version hash salt.
+_fp_v8_patch_dir = "//electron/plugins/fingerprint/patches/v8"
+v8_version_hash_salt_files += [ "$_fp_v8_patch_dir/.patches" ]
+foreach(_patch, read_file("$_fp_v8_patch_dir/.patches", "list lines")) {
+  if (_patch != "") {
+    v8_version_hash_salt_files += [ "$_fp_v8_patch_dir/$_patch" ]
+  }
+}
+
+ffmpeg_branding = "Chrome"
+proprietary_codecs = true
+treat_warnings_as_errors = false
